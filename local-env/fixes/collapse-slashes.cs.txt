@@ -1,0 +1,15 @@
+
+// ---- CollapseDuplicateSlashes (local test-environment fix, see README "Findings") ----
+// The Angular client requests /api/book//GetCategoriesList and /api/book//GetSimilarBooks/{id} (double slash).
+// IIS, which hosted the original demo, collapsed that silently. Kestrel answers 404, so the category list stayed empty.
+app.Use(async (httpContext, nextStep) =>
+{
+    var requestPath = httpContext.Request.Path.Value ?? string.Empty;
+    if (requestPath.Contains("//"))
+    {
+        httpContext.Request.Path = new Microsoft.AspNetCore.Http.PathString(
+            System.Text.RegularExpressions.Regex.Replace(requestPath, "/{2,}", "/"));
+    }
+    await nextStep();
+});
+

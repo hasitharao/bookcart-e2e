@@ -1,0 +1,58 @@
+name: E2E tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 3 * * 1-5' # weekdays 03:00 UTC, catches regressions when nobody pushed
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: API + UI (chromium, firefox, webkit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - run: npm ci
+      - run: npm run typecheck
+
+      # The app under test is started from code, exactly as on a developer's laptop (same scripts).
+      - name: Start the test environment (SQL Server in Docker + BookCart)
+        run: |
+          bash local-env/db-up.sh
+          bash local-env/app-up.sh --background
+
+      - name: Install browsers and their OS dependencies
+        run: npx playwright install --with-deps
+
+      - name: Run the tests
+        run: npx playwright test --project=api --project=chromium --project=firefox --project=webkit
+
+      - name: Show the app log when something failed
+        if: failure()
+        run: tail -n 100 local-env/app.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

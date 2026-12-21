@@ -1,0 +1,29 @@
+{
+  "name": "bookcart-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end, API and visual tests for the BookCart store (Playwright + TypeScript), with a one-command local environment",
+  "scripts": {
+    "env:up": "bash local-env/db-up.sh && bash local-env/app-up.sh --background",
+    "env:db": "bash local-env/db-up.sh",
+    "env:app": "bash local-env/app-up.sh",
+    "env:down": "bash local-env/down.sh",
+    "env:reset": "bash local-env/down.sh --all",
+    "test": "playwright test --project=chromium --project=api",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:ui": "playwright test --ui --project=chromium",
+    "test:headed": "playwright test --headed --project=chromium",
+    "test:api": "playwright test --project=api",
+    "test:cross": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:visual": "playwright test --project=visual",
+    "visual:update": "playwright test --project=visual --update-snapshots",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen http://localhost:5073/",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
