@@ -126,3 +126,5 @@ screenshot and trace, use the locator picker, and change the page object, never 
 * **Visual baselines are per OS.** `npm run visual:update` on your Mac creates `*-darwin.png`. CI is Linux, so the `visual` project is not in the CI run; generate Linux baselines in the official Playwright Docker image to add it.
 * **Allure** (optional): `npm i -D allure-playwright`, add `['allure-playwright']` to `reporter`, `brew install allure`.
 * **Next steps for an AWS DevOps portfolio:** containerise the app (Dockerfile + docker compose), run it as a CI service container, deploy it to ECS or EC2, and publish the HTML report to S3 + CloudFront using GitHub's OIDC login.
+
+Project page: https://roadmap.sh/projects/e2e-test-ecommerce-app
